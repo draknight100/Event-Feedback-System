@@ -1,0 +1,281 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f3f1fa;
+  color: #25233a;
+}
+
+.feedback-page {
+  min-height: 100vh;
+  padding: 45px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.feedback-card {
+  width: 100%;
+  max-width: 750px;
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 15px 50px rgba(40, 30, 80, 0.12);
+}
+
+.feedback-banner {
+  background: linear-gradient(135deg, #34205f, #7451b5);
+  color: white;
+  padding: 45px 25px;
+  text-align: center;
+}
+
+.feedback-banner svg {
+  margin-bottom: 12px;
+}
+
+.feedback-banner p {
+  margin: 10px 0;
+  color: #e5dcff;
+  letter-spacing: 1px;
+}
+
+.feedback-banner h1 {
+  font-size: 32px;
+  margin: 12px 0;
+}
+
+.form-content {
+  padding: 35px;
+}
+
+.form-content h2 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #77748a;
+  margin-bottom: 30px;
+}
+
+.form-content label {
+  display: block;
+  font-weight: 600;
+  margin: 22px 0 10px;
+}
+
+.form-content input,
+.form-content textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dedbe8;
+  border-radius: 9px;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: 0.2s;
+}
+
+.form-content input:focus,
+.form-content textarea:focus {
+  border-color: #7451b5;
+  box-shadow: 0 0 0 3px rgba(116, 81, 181, 0.12);
+}
+
+.form-content textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.star-rating {
+  display: flex;
+  gap: 10px;
+}
+
+.star-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.star-button:hover {
+  transform: scale(1.15);
+}
+
+.submit-button {
+  width: 100%;
+  margin-top: 30px;
+  padding: 16px;
+  background: linear-gradient(135deg, #55318b, #8560c4);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: 0.3s;
+}
+
+.submit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(85, 49, 139, 0.25);
+}
+
+.success-message {
+  padding: 65px 20px;
+  text-align: center;
+}
+
+.success-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #e2f8ed;
+  color: #15965a;
+  font-size: 38px;
+  display: grid;
+  place-items: center;
+}
+
+.success-message h2 {
+  margin-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+  .feedback-page {
+    padding: 15px 10px;
+  }
+
+  .feedback-banner h1 {
+    font-size: 25px;
+  }
+
+  .form-content {
+    padding: 22px;
+  }
+}
+
+
+
+/* MOBILE RESPONSIVE FEEDBACK PAGE */
+
+* {
+  box-sizing: border-box;
+}
+
+.feedback-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 30px 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.feedback-card {
+  width: 100%;
+  max-width: 650px;
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.feedback-banner {
+  padding: 35px 20px;
+  text-align: center;
+}
+
+.form-content {
+  padding: 30px;
+}
+
+.form-content input,
+.form-content textarea {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.form-content textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.star-rating {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0 25px;
+}
+
+.star-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.submit-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .feedback-page {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .feedback-card {
+    border-radius: 12px;
+  }
+
+  .feedback-banner {
+    padding: 25px 15px;
+  }
+
+  .feedback-banner h1 {
+    font-size: 24px;
+  }
+
+  .form-content {
+    padding: 20px 16px;
+  }
+
+  .form-content h2 {
+    font-size: 21px;
+  }
+
+  .star-rating {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .star-button svg {
+    width: 30px;
+    height: 30px;
+  }
+}
