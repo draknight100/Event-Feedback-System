@@ -41,7 +41,6 @@ public class SecurityConfig {
                     "/api/feedback"
                 ).permitAll()
 
-                // Temporary access for dashboard testing.
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/feedback"
@@ -59,7 +58,10 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(
-            List.of("http://localhost:5173")
+            List.of(
+                "http://localhost:5173",
+                "https://event-feedback-frontend.onrender.com"
+            )
         );
 
         config.setAllowedMethods(
