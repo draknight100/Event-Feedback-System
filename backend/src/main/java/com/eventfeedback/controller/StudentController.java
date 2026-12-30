@@ -13,7 +13,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/students")
-@CrossOrigin(origins = "http://localhost:5173")
 public class StudentController {
 
     private final StudentRepository studentRepository;
@@ -38,35 +37,38 @@ public class StudentController {
                 || student.getPassword() == null || student.getPassword().isBlank()) {
 
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "All fields are required"
+                    HttpStatus.BAD_REQUEST,
+                    "All fields are required"
             );
         }
 
         if (studentRepository.existsByEmail(student.getEmail())) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "Email already registered"
+                    HttpStatus.CONFLICT,
+                    "Email already registered"
             );
         }
 
         if (studentRepository.existsByRollNo(student.getRollNo())) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "Roll number already registered"
+                    HttpStatus.CONFLICT,
+                    "Roll number already registered"
             );
         }
 
         student.setPassword(
-            passwordEncoder.encode(student.getPassword())
+                passwordEncoder.encode(student.getPassword())
         );
 
         Student savedStudent = studentRepository.save(student);
 
         return Map.of(
-            "message", "Student registration successful",
-            "id", savedStudent.getId(),
-            "name", savedStudent.getName(),
-            "rollNo", savedStudent.getRollNo(),
-            "department", savedStudent.getDepartment(),
-            "email", savedStudent.getEmail()
+                "message", "Student registration successful",
+                "id", savedStudent.getId(),
+                "name", savedStudent.getName(),
+                "rollNo", savedStudent.getRollNo(),
+                "department", savedStudent.getDepartment(),
+                "email", savedStudent.getEmail()
         );
     }
 
@@ -74,30 +76,39 @@ public class StudentController {
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Student student) {
 
+        if (student.getEmail() == null || student.getEmail().isBlank()
+                || student.getPassword() == null || student.getPassword().isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Email and password are required"
+            );
+        }
+
         Student existingStudent = studentRepository
-            .findByEmail(student.getEmail())
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED,
-                "Invalid email or password"
-            ));
+                .findByEmail(student.getEmail())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid email or password"
+                ));
 
         if (!passwordEncoder.matches(
                 student.getPassword(),
                 existingStudent.getPassword())) {
 
             throw new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED,
-                "Invalid email or password"
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid email or password"
             );
         }
 
         return Map.of(
-            "message", "Student login successful",
-            "id", existingStudent.getId(),
-            "name", existingStudent.getName(),
-            "rollNo", existingStudent.getRollNo(),
-            "department", existingStudent.getDepartment(),
-            "email", existingStudent.getEmail()
+                "message", "Student login successful",
+                "id", existingStudent.getId(),
+                "name", existingStudent.getName(),
+                "rollNo", existingStudent.getRollNo(),
+                "department", existingStudent.getDepartment(),
+                "email", existingStudent.getEmail()
         );
     }
 }
