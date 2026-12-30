@@ -14,7 +14,6 @@ import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/feedback")
-@CrossOrigin(origins = "http://localhost:5173")
 public class FeedbackController {
 
     private final FeedbackRepository feedbackRepository;
@@ -27,7 +26,6 @@ public class FeedbackController {
     @PostMapping
     public Feedback submitFeedback(@RequestBody Feedback feedback) {
 
-        // Student email is required
         if (feedback.getStudentEmail() == null ||
                 feedback.getStudentEmail().isBlank()) {
 
@@ -44,7 +42,7 @@ public class FeedbackController {
 
         feedback.setStudentEmail(email);
 
-        // Check whether this email already submitted feedback
+        // Prevent duplicate feedback
         if (feedbackRepository.existsByStudentEmailIgnoreCase(email)) {
 
             throw new ResponseStatusException(
@@ -53,7 +51,7 @@ public class FeedbackController {
             );
         }
 
-        // Minimum 3 stars and maximum 5 stars
+        // Validate rating
         if (feedback.getRating() < 3 || feedback.getRating() > 5) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
@@ -61,7 +59,7 @@ public class FeedbackController {
             );
         }
 
-        // Experience is required
+        // Validate experience
         if (feedback.getExperience() == null ||
                 feedback.getExperience().isBlank()) {
 
@@ -76,7 +74,6 @@ public class FeedbackController {
 
         } catch (DataIntegrityViolationException exception) {
 
-            // Handles simultaneous duplicate submissions
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "You have already submitted your feedback."
