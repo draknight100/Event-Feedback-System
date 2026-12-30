@@ -694,7 +694,7 @@ export default function AdminDashboard() {
       setError("");
 
       const response = await fetch(
-        "http://localhost:8080/api/feedback"
+        "https://event-feedback-backend.onrender.com/api/feedback"
       );
 
       if (!response.ok) {

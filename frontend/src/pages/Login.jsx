@@ -44,7 +44,7 @@ export default function Login() {
     try {
       // STUDENT LOGIN
       const studentResponse = await fetch(
-        "http://localhost:8080/api/students/login",
+        "https://event-feedback-backend.onrender.com/api/students/login",
         {
           method: "POST",
           headers: {
@@ -78,7 +78,7 @@ export default function Login() {
 
       // ADMIN LOGIN
       const adminResponse = await fetch(
-        "http://localhost:8080/api/admin/login",
+        "https://event-feedback-backend.onrender.com/api/admin/login",
         {
           method: "POST",
           headers: {

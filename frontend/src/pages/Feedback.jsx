@@ -86,7 +86,7 @@ export default function Feedback() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:8080/api/feedback",
+        "https://event-feedback-backend.onrender.com/api/feedback",
         {
           method: "POST",
           headers: {

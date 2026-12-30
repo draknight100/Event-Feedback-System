@@ -343,7 +343,7 @@ function CustomerRegister() {
 
     try {
       const response = await fetch(
-        "http://localhost:8080/api/students/register",
+        "https://event-feedback-backend.onrender.com/api/students/register",
         {
           method: "POST",
           headers: {
