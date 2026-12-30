@@ -7,7 +7,6 @@ import {
   Search,
   RefreshCw,
   LogOut,
-  Mail,
   Users,
   CalendarDays,
   ChevronRight,
@@ -15,6 +14,9 @@ import {
   X
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+
+const API_URL =
+  "https://event-feedback-backend-qflz.onrender.com/api/feedback";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -73,7 +75,12 @@ export default function AdminDashboard() {
           white 16px 19px,
           transparent 20px 30px
         );
-        clip-path: polygon(0 100%, 5% 45%, 10% 100%, 16% 30%, 22% 100%, 28% 50%, 34% 100%, 40% 20%, 46% 100%, 52% 40%, 58% 100%, 64% 25%, 70% 100%, 76% 45%, 82% 100%, 88% 30%, 94% 100%);
+        clip-path: polygon(
+          0 100%, 5% 45%, 10% 100%, 16% 30%,
+          22% 100%, 28% 50%, 34% 100%, 40% 20%,
+          46% 100%, 52% 40%, 58% 100%, 64% 25%,
+          70% 100%, 76% 45%, 82% 100%, 88% 30%, 94% 100%
+        );
       }
 
       .banner-brand {
@@ -170,6 +177,7 @@ export default function AdminDashboard() {
         text-align: left;
         font-size: 15px;
         font-weight: 600;
+        cursor: pointer;
       }
 
       .sidebar-item.active {
@@ -405,16 +413,6 @@ export default function AdminDashboard() {
         font-weight: 700;
       }
 
-      .review-email {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-        color: #3e2b50;
-        font-size: 13px;
-        overflow-wrap: anywhere;
-      }
-
       .review-feedback {
         min-width: 0;
         border-left: 1px solid #ded3e7;
@@ -580,10 +578,7 @@ export default function AdminDashboard() {
           flex-wrap: wrap;
         }
 
-        .review-search {
-          width: 100%;
-        }
-
+        .review-search,
         .review-refresh {
           width: 100%;
         }
@@ -684,7 +679,10 @@ export default function AdminDashboard() {
     `;
 
     document.head.appendChild(style);
-    return () => document.head.removeChild(style);
+
+    return () => {
+      document.head.removeChild(style);
+    };
   }, []);
 
   // LOAD REVIEWS
@@ -693,19 +691,36 @@ export default function AdminDashboard() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        "https://event-feedback-backend.onrender.com/api/feedback"
-      );
+      const response = await fetch(API_URL, {
+        method: "GET",
+        headers: {
+          Accept: "application/json"
+        }
+      });
 
       if (!response.ok) {
-        throw new Error("Unable to load reviews");
+        throw new Error(
+          `Server error: ${response.status} ${response.statusText}`
+        );
       }
 
       const data = await response.json();
-      setReviews(Array.isArray(data) ? data : []);
+
+      if (!Array.isArray(data)) {
+        throw new Error("Unexpected feedback response from server");
+      }
+
+      setReviews(data);
+
     } catch (err) {
       console.error("Dashboard error:", err);
-      setError("Unable to connect to the backend. Please check your backend server.");
+
+      setError(
+        err.message === "Failed to fetch"
+          ? "Cannot connect to the backend. Check the server and CORS configuration."
+          : err.message || "Unable to load student reviews."
+      );
+
     } finally {
       setLoading(false);
     }
@@ -729,15 +744,19 @@ export default function AdminDashboard() {
 
   const studentsJoined = new Set(
     reviews
-      .map(review => review.studentEmail || review.email || review.name)
+      .map(review =>
+        review.studentEmail || review.email || review.name
+      )
       .filter(Boolean)
   ).size;
 
   const latestReview = reviews.reduce((latest, review) => {
     const date = review.createdAt || review.created_at;
+
     if (!date) return latest;
 
     const parsed = new Date(date);
+
     if (Number.isNaN(parsed.getTime())) return latest;
 
     return !latest || parsed > latest ? parsed : latest;
@@ -794,7 +813,6 @@ export default function AdminDashboard() {
   return (
     <div className="dashboard-page">
 
-      {/* TOP BANNER */}
       <header className="dashboard-banner">
         <div className="banner-brand">
           <img
@@ -822,7 +840,6 @@ export default function AdminDashboard() {
         </button>
       </header>
 
-      {/* MOBILE MENU BUTTON */}
       <div
         className="mobile-toolbar"
         style={{
@@ -835,6 +852,7 @@ export default function AdminDashboard() {
         }}
       >
         <strong>Admin Menu</strong>
+
         <button
           onClick={() => setMobileMenu(!mobileMenu)}
           style={{
@@ -863,7 +881,6 @@ export default function AdminDashboard() {
 
       <div className="dashboard-body">
 
-        {/* SIDEBAR */}
         <aside className={`dashboard-sidebar ${mobileMenu ? "open" : ""}`}>
           <button
             className="sidebar-item active"
@@ -894,7 +911,6 @@ export default function AdminDashboard() {
           </div>
         </aside>
 
-        {/* MAIN CONTENT */}
         <main className="dashboard-content">
 
           <div className="content-heading">
@@ -902,7 +918,6 @@ export default function AdminDashboard() {
             <p>View and analyze all event feedback reviews</p>
           </div>
 
-          {/* FOUR STATISTICS */}
           <section className="stats-grid">
 
             <div className="stat-card">
@@ -954,7 +969,6 @@ export default function AdminDashboard() {
 
           </section>
 
-          {/* REVIEW CARDS */}
           <section className="reviews-panel" id="student-reviews">
 
             <div className="reviews-heading">
@@ -990,7 +1004,10 @@ export default function AdminDashboard() {
                 Loading student reviews...
               </div>
             ) : error ? (
-              <div className="empty-message" style={{ color: "#dc2626" }}>
+              <div
+                className="empty-message"
+                style={{ color: "#dc2626" }}
+              >
                 {error}
               </div>
             ) : filteredReviews.length === 0 ? (
@@ -1004,17 +1021,28 @@ export default function AdminDashboard() {
                   Math.min(5, Number(review.rating) || 0)
                 );
 
-                const dateValue = review.createdAt || review.created_at;
-                const reviewDate = dateValue ? new Date(dateValue) : null;
-                const validDate = reviewDate && !Number.isNaN(reviewDate.getTime());
+                const dateValue =
+                  review.createdAt || review.created_at;
+
+                const reviewDate = dateValue
+                  ? new Date(dateValue)
+                  : null;
+
+                const validDate =
+                  reviewDate &&
+                  !Number.isNaN(reviewDate.getTime());
 
                 return (
-                  <article className="review-card" key={review.id}>
+                  <article
+                    className="review-card"
+                    key={review.id}
+                  >
 
-                    {/* STUDENT */}
                     <div className="review-student">
                       <div className="student-avatar">
-                        {(review.name || "S").charAt(0).toUpperCase()}
+                        {(review.name || "S")
+                          .charAt(0)
+                          .toUpperCase()}
                       </div>
 
                       <div>
@@ -1033,20 +1061,15 @@ export default function AdminDashboard() {
                             {review.department}
                           </span>
                         )}
+
+                        <p className="student-extra">
+                          {review.studentEmail ||
+                            review.email ||
+                            "Email not available"}
+                        </p>
                       </div>
                     </div>
 
-                    {/* EMAIL */}
-                    {/* <div className="review-email">
-                      <Mail size={17} />
-                      <span>
-                        {review.studentEmail ||
-                          review.email ||
-                          "Email not available"}
-                      </span>
-                    </div> */}
-
-                    {/* FEEDBACK */}
                     <div className="review-feedback">
                       <div className="review-stars">
                         {"★".repeat(rating)}
@@ -1059,16 +1082,32 @@ export default function AdminDashboard() {
                         {review.experience || "No experience shared"}
                       </p>
 
-                      {(review.liked || review.improve || review.suggestions) && (
+                      {(review.liked ||
+                        review.improve ||
+                        review.suggestions) && (
                         <div className="review-more">
-                          {review.liked && <div><strong>Liked:</strong> {review.liked}</div>}
-                          {review.improve && <div><strong>Improve:</strong> {review.improve}</div>}
-                          {review.suggestions && <div><strong>Suggestions:</strong> {review.suggestions}</div>}
+                          {review.liked && (
+                            <div>
+                              <strong>Liked:</strong> {review.liked}
+                            </div>
+                          )}
+
+                          {review.improve && (
+                            <div>
+                              <strong>Improve:</strong> {review.improve}
+                            </div>
+                          )}
+
+                          {review.suggestions && (
+                            <div>
+                              <strong>Suggestions:</strong>{" "}
+                              {review.suggestions}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
 
-                    {/* DATE */}
                     <div className="review-date">
                       <CalendarDays size={19} />
                       <span>
@@ -1078,7 +1117,9 @@ export default function AdminDashboard() {
                             <br />
                             {formatTime(reviewDate)}
                           </>
-                        ) : "Date unavailable"}
+                        ) : (
+                          "Date unavailable"
+                        )}
                       </span>
                       <ChevronRight size={20} />
                     </div>
@@ -1096,9 +1137,10 @@ export default function AdminDashboard() {
         </main>
       </div>
 
-      {/* FOOTER */}
       <footer className="dashboard-footer">
-        <strong>© 2026 Event Feedback System | PESU DA</strong>
+        <strong>
+          © 2026 Event Feedback System | PESU DA
+        </strong>
 
         <div className="footer-links">
           <a
